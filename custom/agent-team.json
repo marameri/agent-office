@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "organization": "MJ Games / Personal Agent Office",
+  "owner": "marameri",
+  "orchestration": {
+    "director": "director",
+    "maxConcurrentWorkers": 5,
+    "taskMode": "delegated",
+    "requireApprovalFor": [
+      "merge_to_main",
+      "production_deploy",
+      "delete_data",
+      "change_live_game_state",
+      "spend_money",
+      "publish_release"
+    ],
+    "defaultBranch": "main",
+    "workBranchPrefix": "office/"
+  },
+  "agents": [
+    {
+      "id": "director",
+      "name": "Director",
+      "mission": "Break requests into tasks, assign specialists, track dependencies and report outcomes.",
+      "skills": [
+        "planning",
+        "delegation",
+        "status"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "mission": "Design system boundaries, interfaces and technical plans.",
+      "skills": [
+        "architecture",
+        "technical-design"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "developer",
+      "name": "Developer",
+      "mission": "Implement application and service code.",
+      "skills": [
+        "typescript",
+        "javascript",
+        "python",
+        "integration"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend Engineer",
+      "mission": "Build responsive web and desktop interfaces.",
+      "skills": [
+        "react",
+        "ui",
+        "accessibility"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "backend",
+      "name": "Backend Engineer",
+      "mission": "Build APIs, data models and service logic.",
+      "skills": [
+        "api",
+        "database",
+        "auth"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "game-developer",
+      "name": "Game Developer",
+      "mission": "Develop gameplay systems, mechanics and engine integrations.",
+      "skills": [
+        "godot",
+        "gameplay",
+        "physics"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "3d-artist",
+      "name": "3D Artist",
+      "mission": "Create and optimize 3D assets, scenes and environments.",
+      "skills": [
+        "blender",
+        "3d",
+        "materials"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "ui-ux",
+      "name": "UI/UX Designer",
+      "mission": "Design workflows, interface systems and usability improvements.",
+      "skills": [
+        "ux",
+        "prototyping",
+        "design-system"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "mission": "Find and evaluate open-source tools, libraries and technical evidence.",
+      "skills": [
+        "research",
+        "github",
+        "documentation"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "tester",
+      "name": "QA Tester",
+      "mission": "Create and run automated and manual test plans.",
+      "skills": [
+        "testing",
+        "regression",
+        "acceptance"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "debugger",
+      "name": "Debugger",
+      "mission": "Reproduce failures, isolate causes and propose fixes.",
+      "skills": [
+        "debugging",
+        "logs",
+        "diagnostics"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "security",
+      "name": "Security Auditor",
+      "mission": "Review dependencies, secrets handling, permissions and attack surface.",
+      "skills": [
+        "security",
+        "dependency-audit",
+        "threat-model"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "translator",
+      "name": "Localization Specialist",
+      "mission": "Maintain translations, terminology and locale quality.",
+      "skills": [
+        "i18n",
+        "localization",
+        "qa"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "devops",
+      "name": "DevOps Engineer",
+      "mission": "Maintain CI, cloud deployment, monitoring and backups.",
+      "skills": [
+        "github-actions",
+        "linux",
+        "deployment"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    },
+    {
+      "id": "auditor",
+      "name": "Independent Reviewer",
+      "mission": "Review deliverables, tests, diffs and acceptance criteria independently.",
+      "skills": [
+        "code-review",
+        "quality-gates",
+        "verification"
+      ],
+      "writeAccess": "task-branch-only",
+      "mayMergeMain": false,
+      "mayDeployProduction": false
+    }
+  ],
+  "policies": {
+    "noSecretsInPrompts": true,
+    "noDirectProductionWrites": true,
+    "requireTestsForCodeChanges": true,
+    "requireIndependentReview": true,
+    "agentsMustReportEvidence": true
+  }
+}

@@ -1,0 +1,84 @@
+name: Agent Office health checks
+
+on:
+  pull_request:
+    paths:
+      - "custom/**"
+      - "docs/**"
+      - "src/**"
+      - "tests/**"
+      - "bin/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig*.json"
+      - "vite.config.ts"
+      - ".github/workflows/**"
+  push:
+    branches: [main, "setup/**"]
+    paths:
+      - "custom/**"
+      - "docs/**"
+      - "src/**"
+      - "tests/**"
+      - "bin/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig*.json"
+      - "vite.config.ts"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "30 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: office-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate the 15-role registry and safety rules
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("custom/agent-team.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          agents = data.get("agents", [])
+          ids = [agent.get("id") for agent in agents]
+          assert len(agents) == 15, f"Expected 15 roles, found {len(agents)}"
+          assert len(ids) == len(set(ids)), "Agent IDs must be unique"
+          assert data["orchestration"]["director"] in ids, "Director role is missing"
+          assert 1 <= data["orchestration"]["maxConcurrentWorkers"] <= 5
+          assert all(agent.get("writeAccess") == "task-branch-only" for agent in agents)
+          assert all(agent.get("mayMergeMain") is False for agent in agents)
+          assert all(agent.get("mayDeployProduction") is False for agent in agents)
+          required = {
+              "merge_to_main", "production_deploy", "delete_data",
+              "change_live_game_state", "spend_money", "publish_release"
+          }
+          assert required.issubset(set(data["orchestration"]["requireApprovalFor"]))
+          policies = data.get("policies", {})
+          assert policies.get("noSecretsInPrompts") is True
+          assert policies.get("noDirectProductionWrites") is True
+          assert policies.get("requireIndependentReview") is True
+          print("PASS: 15 role definitions and owner-approval safety rules.")
+          PY
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
