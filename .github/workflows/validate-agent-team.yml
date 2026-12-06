@@ -1,0 +1,39 @@
+name: Validate custom agent team
+
+on:
+  push:
+    branches: [main, "setup/**"]
+    paths:
+      - "custom/agent-team.json"
+      - ".github/workflows/validate-agent-team.yml"
+  pull_request:
+    paths:
+      - "custom/agent-team.json"
+      - ".github/workflows/validate-agent-team.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON and role registry
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("custom/agent-team.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          agents = data.get("agents", [])
+          ids = [a.get("id") for a in agents]
+          assert len(agents) == 15, f"Expected 15 roles, found {len(agents)}"
+          assert len(ids) == len(set(ids)), "Agent IDs must be unique"
+          assert data["orchestration"]["director"] in ids, "Director role missing"
+          assert data["orchestration"]["maxConcurrentWorkers"] <= 5
+          assert all(a.get("mayMergeMain") is False for a in agents)
+          assert all(a.get("mayDeployProduction") is False for a in agents)
+          print("Validated 15 roles and safe execution defaults.")
+          PY
